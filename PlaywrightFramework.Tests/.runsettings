@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <!-- Maximum number of parallel workers -->
+    <MaxCpuCount>4</MaxCpuCount>
+    
+    <!-- Test timeout in milliseconds -->
+    <TestSessionTimeout>600000</TestSessionTimeout>
+    
+    <!-- Results directory -->
+    <ResultsDirectory>./TestResults</ResultsDirectory>
+    
+    <!-- Target platform -->
+    <TargetPlatform>x64</TargetPlatform>
+    
+    <!-- Target framework version -->
+    <TargetFrameworkVersion>net8.0</TargetFrameworkVersion>
+  </RunConfiguration>
+
+  <NUnit>
+    <!-- Number of test workers for parallel execution -->
+    <NumberOfTestWorkers>4</NumberOfTestWorkers>
+    
+    <!-- Default timeout for tests (in milliseconds) -->
+    <DefaultTimeout>60000</DefaultTimeout>
+    
+    <!-- Set to true to stop test run on first failure -->
+    <StopOnError>false</StopOnError>
+    
+    <!-- Verbosity level: Off, Error, Warning, Info, Verbose -->
+    <Verbosity>Normal</Verbosity>
+    
+    <!-- Where to run tests: None, Fixtures, Self, All -->
+    <ParallelScope>All</ParallelScope>
+    
+    <!-- Random seed for test order -->
+    <RandomSeed>0</RandomSeed>
+    
+    <!-- Work directory for test execution -->
+    <WorkDirectory>.</WorkDirectory>
+  </NUnit>
+
+  <LoggerRunSettings>
+    <Loggers>
+      <Logger friendlyName="console" enabled="true">
+        <Configuration>
+          <Verbosity>normal</Verbosity>
+        </Configuration>
+      </Logger>
+      <Logger friendlyName="trx" enabled="true">
+        <Configuration>
+          <LogFileName>test-results.trx</LogFileName>
+        </Configuration>
+      </Logger>
+    </Loggers>
+  </LoggerRunSettings>
+
+  <!-- Playwright specific settings can be added here as environment variables -->
+  <EnvironmentVariables>
+    <PLAYWRIGHT_BROWSERS_PATH>0</PLAYWRIGHT_BROWSERS_PATH>
+  </EnvironmentVariables>
+</RunSettings>

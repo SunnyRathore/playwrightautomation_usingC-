@@ -1,0 +1,112 @@
+# Setup Instructions
+
+## Prerequisites
+- .NET 8.0 SDK or later
+- Visual Studio 2022 or VS Code
+
+## Step 1: Restore NuGet Packages
+```
+dotnet restore
+```
+
+## Step 2: Build the Solution
+```
+dotnet build --configuration Release
+```
+
+## Step 3: Install Playwright Browsers
+```
+cd PlaywrightFramework.Tests/bin/Release/net8.0
+pwsh playwright.ps1 install
+cd ../../../..
+```
+
+For Linux/Mac, use:
+```
+cd PlaywrightFramework.Tests/bin/Release/net8.0
+pwsh playwright.ps1 install
+cd ../../../..
+```
+
+## Step 4: Configure User Secrets (Local Development)
+```
+cd PlaywrightFramework.Tests
+
+# Initialize user secrets
+dotnet user-secrets init
+
+# Set your secrets
+dotnet user-secrets set "EnvironmentName" "DEV"
+dotnet user-secrets set "ZephyrBaseUrl" "https://api.zephyrscale.smartbear.com/v2"
+dotnet user-secrets set "ZephyrAccessKey" "your-access-key"
+dotnet user-secrets set "ZephyrSecretKey" "your-secret-key"
+dotnet user-secrets set "ZephyrProjectKey" "YOUR-PROJECT"
+dotnet user-secrets set "SauceLabsUsername" "your-username"
+dotnet user-secrets set "SauceLabsAccessKey" "your-access-key"
+
+# List all secrets to verify
+dotnet user-secrets list
+
+cd ..
+```
+
+## Step 5: Create Necessary Directories
+```
+mkdir screenshots
+mkdir videos
+mkdir logs
+mkdir reports
+```
+
+## Step 6: Run Tests
+```
+# Run all tests
+dotnet test
+
+# Run with parallel execution
+dotnet test --settings .runsettings
+
+# Run specific category
+dotnet test --filter TestCategory=Smoke
+```
+
+## Troubleshooting
+
+### Issue: Playwright browsers not found
+Solution:
+```
+cd PlaywrightFramework.Tests/bin/Debug/net8.0
+pwsh playwright.ps1 install
+```
+
+### Issue: User secrets not loading
+Solution:
+```
+cd PlaywrightFramework.Tests
+dotnet user-secrets list
+# Verify secrets are set correctly
+```
+
+### Issue: Build errors
+Solution:
+```
+dotnet clean
+dotnet restore
+dotnet build
+```
+
+## Next Steps
+
+1. Review README.md for detailed documentation
+2. Check QUICKSTART.md for quick start guide
+3. See SOLID_PRINCIPLES.md for architecture details
+4. Read EXTENSION_GUIDE.md for adding new features
+
+## Support
+
+For issues and questions, refer to:
+- README.md - Main documentation
+- QUICKSTART.md - Quick start guide
+- DI_CONTAINER_GUIDE.md - Dependency injection guide
+- SOLID_PRINCIPLES.md - SOLID principles implementation
+- EXTENSION_GUIDE.md - Extension guide

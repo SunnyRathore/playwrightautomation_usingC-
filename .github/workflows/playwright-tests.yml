@@ -1,0 +1,141 @@
+name: Playwright Tests CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to run tests against'
+        required: true
+        default: 'QA'
+        type: choice
+        options:
+          - DEV
+          - QA
+          - STAGING
+          - PROD
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        browser: [chromium, firefox, webkit]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      
+      - name: Restore dependencies
+        run: dotnet restore
+      
+      - name: Build solution
+        run: dotnet build --configuration Release --no-restore
+      
+      - name: Install Playwright browsers
+        run: |
+          cd PlaywrightFramework.Tests/bin/Release/net8.0
+          pwsh playwright.ps1 install ${{ matrix.browser }}
+      
+      - name: Run tests
+        env:
+          EnvironmentName: ${{ github.event.inputs.environment || 'QA' }}
+          ZephyrBaseUrl: ${{ secrets.ZEPHYR_BASE_URL }}
+          ZephyrAccessKey: ${{ secrets.ZEPHYR_ACCESS_KEY }}
+          ZephyrSecretKey: ${{ secrets.ZEPHYR_SECRET_KEY }}
+          ZephyrProjectKey: ${{ secrets.ZEPHYR_PROJECT_KEY }}
+        run: |
+          dotnet test \
+            --configuration Release \
+            --no-build \
+            --logger "trx;LogFileName=test-results-${{ matrix.browser }}.trx" \
+            --settings .runsettings \
+            -- NUnit.NumberOfTestWorkers=4
+      
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ matrix.browser }}
+          path: |
+            TestResults/
+            reports/
+            screenshots/
+            logs/
+          retention-days: 30
+      
+      - name: Upload videos on failure
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-videos-${{ matrix.browser }}
+          path: videos/
+          retention-days: 7
+      
+      - name: Publish test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: TestResults/*.trx
+          check_name: Test Results (${{ matrix.browser }})
+      
+      - name: Comment PR with test results
+        uses: actions/github-script@v7
+        if: github.event_name == 'pull_request' && always()
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            
+            // Read test results and create comment
+            const comment = `## Test Results - ${{ matrix.browser }}
+            
+            Environment: ${{ github.event.inputs.environment || 'QA' }}
+            
+            Check the uploaded artifacts for detailed reports and screenshots.`;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  saucelabs:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Install saucectl
+        run: npm install -g saucectl
+      
+      - name: Run tests on SauceLabs
+        env:
+          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+          EnvironmentName: PROD
+        run: saucectl run
+      
+      - name: Upload SauceLabs results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saucelabs-results
+          path: test-artifacts/
+          retention-days: 30
